@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\GoogleAuthController;
+use App\Http\Controllers\ClienteController;
 
 Route::group([
     'middleware' => 'api',
@@ -25,7 +26,10 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
 });
 
-// Rutas protegidas para Eventos, Participaciones y Notificaciones
+Route::prefix('clientes_public')->group(function () {
+    Route::post('/', [ClienteController::class, 'store']);
+});
+
 Route::middleware('auth:api')->group(function () {
-    
+    Route::apiResource('clientes', ClienteController::class);
 });
