@@ -8,11 +8,10 @@ use App\Http\Resources\ClienteResource;
 use App\Models\Cliente;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ClienteController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $query = Cliente::query();
 
@@ -52,9 +51,10 @@ class ClienteController extends Controller
         $clientes = $query
             ->orderBy($sortBy, $sortDir)
             ->paginate($perPage)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Cliente $cliente) => (new ClienteResource($cliente))->resolve());
 
-        return ClienteResource::collection($clientes);
+        return response()->json($clientes->toArray());
     }
 
     public function store(StoreClienteRequest $request): JsonResponse
